@@ -28,7 +28,17 @@ class CompaniesPage extends BasePage {
   }
 
   async goToLastPage() {
-    await this.lastPageButton.click();
+    if (await this.lastPageButton.isEnabled()) {
+      await this.lastPageButton.click();
+    }
+  }
+
+  tableRow(name) {
+    return this.page.getByRole('row').filter({ hasText: name });
+  }
+
+  async openEditModal(name) {
+    await this.tableRow(name).getByRole('button', { name: '✏️' }).click();
   }
 }
 

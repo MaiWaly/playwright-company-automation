@@ -11,6 +11,8 @@ End-to-end test automation for the "Add Company" flow of a web-based company man
 | TC03 | Add a company with VAT enabled |
 | TC04 | Add a similar-office company |
 | TC05 | Cancel button closes the modal without saving |
+| TC06 | Edit a company's name and notes |
+| TC07 | Cancelling an edit leaves the company unchanged |
 
 ## Project Structure
 
