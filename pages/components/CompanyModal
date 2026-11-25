@@ -7,13 +7,11 @@ class CompanyModal {
     this.saveButton = page.getByRole('button', { name: 'حفظ' });
     this.cancelButton = page.getByRole('button', { name: 'إلغاء' });
     this.vatToggle = page
-  .locator('.toggle-card', { hasText: 'يتم حساب' })
-  .locator('.toggle-slider');
-
-this.similarOfficeToggle = page
-  .locator('.toggle-card', { hasText: 'مكتب مماثل' })
-  .locator('.toggle-slider');
-
+      .locator('.toggle-card', { hasText: 'يتم حساب' })
+      .locator('.toggle-slider');
+    this.similarOfficeToggle = page
+      .locator('.toggle-card', { hasText: 'مكتب مماثل' })
+      .locator('.toggle-slider');
   }
 
   async fill({ name, notes, hasVat, isSimilarOffice }) {

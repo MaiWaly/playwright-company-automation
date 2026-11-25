@@ -1,0 +1,34 @@
+class TruckOwnerModal {
+  constructor(page) {
+    this.page = page;
+    this.title = page.getByText('إضافة صاحب عربية جديد');
+    this.nameInput = page.getByRole('textbox', { name: 'الاسم *' });
+    this.phoneInput = page.getByRole('textbox', { name: 'رقم التليفون *' });
+    this.notesInput = page.getByRole('textbox', { name: 'ملاحظات' });
+    this.similarOfficeToggle = page
+      .locator('.toggle-card', { hasText: 'مكتب مماثل' })
+      .locator('.toggle-slider');
+    this.saveButton = page.getByRole('button', { name: 'حفظ' });
+    this.cancelButton = page.getByRole('button', { name: 'إلغاء' });
+
+    this.phoneRequiredError = page.getByText('رقم التليفون مطلوب');
+    this.phoneFormatError = page.getByText(/مكون من 11 رقم/);
+  }
+
+  async fill({ name, phone, notes, isSimilarOffice }) {
+    if (name) await this.nameInput.fill(name);
+    if (phone) await this.phoneInput.fill(phone);
+    if (notes) await this.notesInput.fill(notes);
+    if (isSimilarOffice) await this.similarOfficeToggle.click();
+  }
+
+  async save() {
+    await this.saveButton.click();
+  }
+
+  async cancel() {
+    await this.cancelButton.click();
+  }
+}
+
+module.exports = { TruckOwnerModal };
