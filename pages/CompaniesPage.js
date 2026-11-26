@@ -1,10 +1,11 @@
 const { BasePage } = require('./BasePage');
 const { CompanyModal } = require('./components/CompanyModal');
-
+const { PricingModal } = require('./components/PricingModal');
 class CompaniesPage extends BasePage {
   constructor(page) {
     super(page);
     this.modal = new CompanyModal(page);
+    this.pricingModal = new PricingModal(page);
     this.addButton = page.getByRole('button', { name: /شركة جديدة/ });
     this.lastPageButton = page.getByRole('button', { name: 'Last page' });
   }
@@ -27,6 +28,18 @@ class CompaniesPage extends BasePage {
     return this.page.getByRole('cell', { name });
   }
 
+    pricingButton(companyName) {
+    return this.page
+      .getByRole('row')
+      .filter({ hasText: companyName })
+      .getByRole('button', { name: '💵' });
+  }
+
+  async addPricing(companyName, data) {
+    await this.pricingButton(companyName).click();
+    await this.pricingModal.fill(data);
+    await this.pricingModal.save();
+  }
   async goToLastPage() {
     if (await this.lastPageButton.isEnabled()) {
       await this.lastPageButton.click();
