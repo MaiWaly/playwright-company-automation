@@ -20,6 +20,10 @@ End-to-end test automation for the **Companies**, **Truck Owners** and **Cards**
 | TO05 | Cancel button closes the modal without saving |
 | TO06 | Invalid phone number is rejected |
 | CD01 | Add a card with valid data and verify it appears in the table |
+| CD02 | Saving is blocked when required fields are empty |
+| CD03 | Card value = weight × owner price after percentage discount |
+| CD04 | Switching the discount type (percent / fixed) recalculates the card value |
+| CD05 | Cancel closes the modal without saving and resets the form |
 
 ## Project Structure
 
@@ -41,6 +45,7 @@ End-to-end test automation for the **Companies**, **Truck Owners** and **Cards**
 - **Page Object Model:** locators live in page/component classes, so specs read like user steps and UI changes are fixed in one place.
 - **Login once:** a setup project logs in and saves the session to `.auth/user.json`; specs reuse it.
 - **Test data isolation:** card tests don't depend on pre-existing data. A worker-scoped fixture (`cardPrereqs`) creates a uniquely named company, sets its pricing, and creates a truck owner once per worker, so the suite runs on an empty environment. Unique names and phone numbers are generated per run, since the app has no delete feature.
+- **Expected values come from business rules, not from the UI:** card calculations are computed in the test from the pricing data (e.g. `weight × owner price × (1 − discount%)`), so a calculation bug in the app fails the test instead of being copied into it.
 
 ## Setup
 

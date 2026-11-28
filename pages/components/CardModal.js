@@ -14,12 +14,13 @@ class CardModal {
     this.discountInput = this.modal.getByRole('spinbutton', { name: 'الخصم' });
     this.paidAmountInput = this.modal.getByRole('spinbutton', { name: 'المبلغ المصروف الآن' });
     this.notesInput = this.modal.getByRole('textbox', { name: 'ملاحظات' });
-    this.percentToggle = this.modal
-      .locator('.toggle-card', { hasText: 'نسبة مئوية' })
-      .locator('.toggle-slider');
+        this.cardValueInput = this.modal.getByLabel('قيمة الكارته');
+       this.percentToggle = this.modal.locator('.toggle-slider');
 
     this.saveButton = this.modal.getByRole('button', { name: 'حفظ' });
     this.cancelButton = this.modal.getByRole('button', { name: 'إلغاء' });
+    this.requiredErrors = this.modal.getByText('مطلوب');
+    this.errorToast = page.getByText(/حدث خطأ/);
   }
 
   // ng-select: نكتب الاسم في البحث ثم نختار الـ option بالاسم بالظبط
@@ -61,7 +62,18 @@ class CardModal {
     if (paidAmount !== undefined) await this.paidAmountInput.fill(String(paidAmount));
     if (notes !== undefined) await this.notesInput.fill(notes);
   }
+  // يحوّل نص الحقل لرقم ويشيل الفواصل والرموز (6,300.00 => 6300)
+  static toNumber(text) {
+    return Number(String(text).replace(/[^\d.]/g, ''));
+  }
 
+  async getDiscount() {
+    return CardModal.toNumber(await this.discountInput.inputValue());
+  }
+
+  async getCardValue() {
+    return CardModal.toNumber(await this.cardValueInput.inputValue());
+  }
   async save() {
     await this.saveButton.click();
   }
