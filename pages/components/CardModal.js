@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 class CardModal {
   constructor(page) {
     this.page = page;
@@ -24,9 +25,18 @@ class CardModal {
   }
 
   // ng-select: نكتب الاسم في البحث ثم نختار الـ option بالاسم بالظبط
+   // ng-select: القايمة بتتحمّل async، فنكرر (نمسح ونكتب) لحد ما الاسم يظهر
   async selectOption(select, name) {
-    await select.getByRole('textbox').fill(name);
-    await this.page.getByRole('option', { name, exact: true }).click();
+    const input = select.getByRole('textbox');
+    const option = this.page.getByRole('option', { name, exact: true });
+
+    await expect(async () => {
+      await input.fill('');
+      await input.fill(name);
+      await expect(option).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+
+    await option.click();
   }
 
   async selectCompany(name) {

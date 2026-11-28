@@ -4,6 +4,12 @@ const { TruckOwnersPage } = require('../pages/TruckOwnersPage');
 const { CardsPage } = require('../pages/CardsPage');
 const { validPricing } = require('../test-data/pricing');
 const { uniqueName, uniquePhone } = require('../utils/helpers');
+const {
+  createApiContext,
+  createCompany,
+  createPricing,
+  createTruckOwner,
+} = require('../utils/api');
 
 exports.test = base.test.extend({
   companiesPage: async ({ page }, use) => {
@@ -24,33 +30,19 @@ exports.test = base.test.extend({
     await use(cardsPage);
   },
 
-  // بتتنفذ مرة واحدة لكل worker: بتنشئ شركة وصاحب عربية بأسماء فريدة
-   cardPrereqs: [
-    async ({ browser }, use) => {
-      const context = await browser.newContext({
-        storageState: '.auth/user.json',
-        baseURL: process.env.BASE_URL,
-      });
-      const page = await context.newPage();
-
-      const company = uniqueName('شركة كارت');
+  // بتتنفذ مرة واحدة لكل worker: بتجهّز الداتا بالـ API (شركة + تسعير + صاحب عربية)
+  cardPrereqs: [
+    async ({}, use) => {
+      const api = await createApiContext();
       const pricing = validPricing();
-      const companiesPage = new CompaniesPage(page);
-      await companiesPage.open();
-      await companiesPage.addCompany({ name: company });
-      await companiesPage.goToLastPage();
-      await base.expect(companiesPage.companyRow(company)).toBeVisible();
-      await companiesPage.addPricing(company, pricing);
-      await base.expect(companiesPage.pricingModal.modal).toBeHidden();
+      const company = uniqueName('شركة Auto-API');
+      const owner = uniqueName('صاحب عربية API');
 
-      const owner = uniqueName('صاحب كارت');
-      const truckOwnersPage = new TruckOwnersPage(page);
-      await truckOwnersPage.open();
-      await truckOwnersPage.addTruckOwner({ name: owner, phone: uniquePhone() });
-      await truckOwnersPage.goToLastPage();
-      await base.expect(truckOwnersPage.ownerRow(owner)).toBeVisible();
+      const companyId = await createCompany(api, { name: company });
+      await createPricing(api, companyId, pricing);
+      await createTruckOwner(api, { name: owner, phone: uniquePhone() });
+      await api.dispose();
 
-      await context.close();
       await use({ company, owner, pricing });
     },
     { scope: 'worker', timeout: 60000 },

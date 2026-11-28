@@ -1,17 +1,20 @@
 const { test, expect } = require('../../fixtures');
 const { validCard } = require('../../test-data/cards');
+const { attachTestData } = require('../../utils/report');
 
 test.describe('Add Card', () => {
-  test('CD01: add card with valid data', async ({ cardPrereqs, cardsPage }) => {
+  test('CD01: add card with valid data', async ({ cardPrereqs, cardsPage }, testInfo) => {
     const data = validCard(cardPrereqs);
+    await attachTestData(testInfo, data);
 
     await cardsPage.addCard(data);
 
     await expect(cardsPage.modal.modal).toBeHidden();
-    await cardsPage.goToLastPage();
+    await cardsPage.filterByPermit(data.permitNumber);
     await expect(cardsPage.cardRow(data.permitNumber)).toBeVisible();
   });
-    test('CD02: saving is blocked when required fields are empty', async ({ cardsPage }) => {
+
+  test('CD02: saving is blocked when required fields are empty', async ({ cardsPage }) => {
     await cardsPage.openAddModal();
     await cardsPage.modal.save();
 
@@ -19,20 +22,23 @@ test.describe('Add Card', () => {
     await expect(cardsPage.modal.errorToast).toBeVisible();
     await expect(cardsPage.modal.requiredErrors).toHaveCount(6);
   });
-  test('CD03: card value for a regular owner = weight x owner price after % discount', async ({ cardPrereqs, cardsPage }) => {
+
+  test('CD03: card value for a regular owner = weight x owner price after % discount', async ({ cardPrereqs, cardsPage }, testInfo) => {
     const { company, owner, pricing } = cardPrereqs;
     const weight = 10;
+
+    // صاحب عربية عادي => سعر وخصم "صاحب العربية" من تسعير الشركة
+    // (الخصم نسبة مئوية لأن التسعير اتبعت بـ isOwnerDiscountPercentage = true)
+    const expected = weight * pricing.ownerPrice * (1 - pricing.ownerDiscount / 100);
+    await attachTestData(testInfo, { company, owner, weight, pricing, expected });
 
     await cardsPage.openAddModal();
     await cardsPage.modal.fill({ company, owner, weight });
 
-    // صاحب عربية عادي => سعر وخصم "صاحب العربية" من تسعير الشركة
-    // (الخصم نسبة مئوية لأن checkbox التسعير متعلّم افتراضياً)
-    const expected = weight * pricing.ownerPrice * (1 - pricing.ownerDiscount / 100);
-
     await expect.poll(() => cardsPage.modal.getCardValue()).toBeCloseTo(expected, 2);
   });
-    test('CD04: switching the discount type recalculates the card value', async ({ cardPrereqs, cardsPage }) => {
+
+  test('CD04: switching the discount type recalculates the card value', async ({ cardPrereqs, cardsPage }, testInfo) => {
     const { company, owner, pricing } = cardPrereqs;
     const weight = 10;
     const price = pricing.ownerPrice;
@@ -41,6 +47,7 @@ test.describe('Add Card', () => {
     // ON: الخصم نسبة مئوية | OFF: الخصم مبلغ ثابت بالجنيه للطن
     const percentValue = weight * price * (1 - discount / 100);
     const fixedValue = weight * (price - discount);
+    await attachTestData(testInfo, { company, owner, weight, pricing, percentValue, fixedValue });
 
     await cardsPage.openAddModal();
     await cardsPage.modal.fill({ company, owner, weight });
@@ -58,10 +65,12 @@ test.describe('Add Card', () => {
     await expect.poll(() => cardsPage.modal.getCardValue()).toBeCloseTo(percentValue, 2);
     await expect.poll(() => cardsPage.modal.getDiscount()).toBe(discount);
   });
-    test('CD05: cancel closes the modal without saving and resets the form', async ({ cardPrereqs, cardsPage }) => {
+
+  test('CD05: cancel closes the modal without saving and resets the form', async ({ cardPrereqs, cardsPage }, testInfo) => {
     const { company, owner } = cardPrereqs;
     const modal = cardsPage.modal;
     const data = validCard({ company, owner });
+    await attachTestData(testInfo, data);
 
     // نملى الفورم ونلغي: المودال يتقفل على طول
     await cardsPage.openAddModal();
@@ -80,13 +89,11 @@ test.describe('Add Card', () => {
     await modal.cancel();
     await expect(modal.modal).toBeHidden();
 
-    // الكارتة ما اتحفظتش: نعمل reload ونتأكد إنها مش في الجدول
+    // الكارتة ما اتحفظتش: نعمل reload ونفلتر برقم الإذن
     await cardsPage.open();
     await cardsPage.page.waitForLoadState('networkidle');
-    await cardsPage.goToLastPage();
+    await cardsPage.filterByPermit(data.permitNumber);
+    await cardsPage.page.waitForLoadState('networkidle');
     await expect(cardsPage.cardRow(data.permitNumber)).toHaveCount(0);
   });
-  })
-
-
-
+});
