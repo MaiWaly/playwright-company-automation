@@ -81,11 +81,13 @@ End-to-end test automation for the **Companies**, **Truck Owners** and **Cards**
 
 ### Report examples
 
-![HTML report overview](docs/report-overview.png)
+![HTML report overview](docs/full-report.png)
 
 Each test carries the data it used as an attachment:
 
-![Test data attachment](docs/report-test-data.png)
+![Add card test with its test-data attachment](docs/add-card-test.png)
+
+![Add truck owner test with its test-data attachment](docs/add-truck-owner-test.png)
 
 ## Prerequisites
 
